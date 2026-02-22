@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welke opvoeding heb jij gekregen?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --warm: #F5ECD7;
+    --accent: #D4622A;
+    --deep: #1C1A17;
+    --soft: #E8D5B5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--warm);
+    color: var(--deep);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container { max-width: 480px; width: 100%; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .emoji-big {
+    font-size: 72px;
+    display: block;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 1rem;
+    color: #6b5f4e;
+    margin-bottom: 32px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .btn-start {
+    display: block;
+    margin: 0 auto;
+    background: var(--deep);
+    color: var(--warm);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--accent);
+    transition: all 0.2s;
+  }
+
+  .btn-start:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--accent);
+  }
+
+  .progress-bar-wrap {
+    background: var(--soft);
+    border-radius: 20px;
+    height: 8px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .question-counter {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9c8a6e;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 24px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option-btn {
+    background: white;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 16px 18px;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    line-height: 1.4;
+    color: var(--deep);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: #fff8f0;
+    transform: translateX(4px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: #fff0e5;
+  }
+
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    background: var(--soft);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .result-card {
+    border-radius: 24px;
+    padding: 36px 24px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: white;
+  }
+
+  .result-card.vrij   { background: linear-gradient(135deg, #4A7C59, #6aaf7d); }
+  .result-card.mild   { background: linear-gradient(135deg, #D4622A, #e8874d); }
+  .result-card.streng { background: linear-gradient(135deg, #9B2335, #c44060); }
+
+  .result-emoji { font-size: 60px; display: block; margin-bottom: 12px; }
+
+  .result-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 6px;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 14px;
+    line-height: 1.1;
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    opacity: 0.95;
+    margin-bottom: 16px;
+  }
+
+  .result-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .trait-tag {
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .btn-retry {
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+    border: 2px solid var(--deep);
+    color: var(--deep);
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-retry:hover {
+    background: var(--deep);
+    color: var(--warm);
+  }
+
+  .credits {
+    font-size: 0.75rem;
+    color: #9c8a6e;
+    margin-top: 16px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="screen-intro" class="screen active">
+    <div style="display:flex; justify-content:center; margin-bottom:20px;">
+      <svg width="110" height="100" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="38" cy="26" r="11" fill="#1C1A17"/>
+        <rect x="26" y="40" width="24" height="30" rx="9" fill="#1C1A17"/>
+        <circle cx="72" cy="33" r="8" fill="#D4622A"/>
+        <rect x="62" y="44" width="20" height="24" rx="7" fill="#D4622A"/>
+        <line x1="50" y1="56" x2="62" y2="56" stroke="#1C1A17" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>Welke opvoeding heb jij <span>gekregen?</span></h1>
+    <p class="subtitle">Beantwoord 5 korte vragen en ontdek welke opvoedingsstijl jouw jeugd heeft gevormd.</p>
+    <button class="btn-start" onclick="startQuiz()">Start de quiz →</button>
+    <p class="credits" style="margin-top:24px">Onderzoek welzijn · Kaat, Zayd, Bahadir & Aicha</p>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="question-counter" id="questionCounter">Vraag 1 van 5</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsContainer"></div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <div class="result-card" id="resultCard">
+      <span class="result-emoji" id="resultEmoji"></span>
+      <div class="result-label">Jouw opvoedingsstijl</div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-traits" id="resultTraits"></div>
+    </div>
+    <button class="btn-retry" onclick="resetQuiz()">↺ Doe opnieuw</button>
+    <p class="credits">Gebaseerd op onderzoek over opvoedingsstijlen & welzijn</p>
+  </div>
+
+</div>
+
+<script>
+  var questions = [
+    {
+      text: "Je wil iets kopen wat je ouders duur vinden. Wat gebeurt er?",
+      options: [
+        { text: "Ik beslis zelf. Mijn ouders laten me mijn eigen keuzes maken.", type: "vrij" },
+        { text: "We bespreken het samen en zoeken een compromis.", type: "mild" },
+        { text: "Mijn ouders zeggen nee, zonder verdere uitleg.", type: "streng" }
+      ]
+    },
+    {
+      text: "Op een schoolavond wil je bij een vriend blijven slapen. Hoe reageren je ouders?",
+      options: [
+        { text: "Prima, zolang ik maar weet wat ik doe.", type: "vrij" },
+        { text: "Misschien. We kijken naar de situatie en spreken iets af.", type: "mild" },
+        { text: "Absoluut niet — op schooldagen hoor je thuis te zijn.", type: "streng" }
+      ]
+    },
+    {
+      text: "Je hebt een slechte score op een toets. Hoe reageren je ouders?",
+      options: [
+        { text: "Ze zeggen weinig. Het is mijn eigen verantwoordelijkheid.", type: "vrij" },
+        { text: "Ze vragen wat er misging en hoe ze kunnen helpen.", type: "mild" },
+        { text: "Ze zijn boos en ik moet extra studeren zonder discussie.", type: "streng" }
+      ]
+    },
+    {
+      text: "Jij en je ouders zijn het ergens niet mee eens. Wat gebeurt er?",
+      options: [
+        { text: "Ik zeg gewoon wat ik denk. Mijn mening telt altijd mee.", type: "vrij" },
+        { text: "We kunnen erover praten, al hebben zij soms het laatste woord.", type: "mild" },
+        { text: "Mijn mening doet er nauwelijks toe. Zij beslissen.", type: "streng" }
+      ]
+    },
+    {
+      text: "Hoeveel regels en structuur waren er thuis?",
+      options: [
+        { text: "Weinig tot geen. Ik had veel vrijheid.", type: "vrij" },
+        { text: "Er waren regels, maar die werden uitgelegd en soms aangepast.", type: "mild" },
+        { text: "Veel en strikt — regels waren regels, punt.", type: "streng" }
+      ]
+    }
+  ];
+
+  var results = {
+    vrij: {
+      emoji: "🌿",
+      title: "Vrije & flexibele opvoeding",
+      desc: "Jij groeide op met veel vrijheid en vertrouwen. Je ouders lieten je eigen keuzes maken en zagen fouten als leermomenten. Dit geeft zelfstandigheid, maar soms ook een gevoel van weinig houvast.",
+      traits: ["Zelfstandig", "Creatief", "Eigen keuzes", "Weinig structuur"],
+      cardClass: "vrij"
+    },
+    mild: {
+      emoji: "⚖️",
+      title: "Milde tot strenge opvoeding",
+      desc: "Jouw opvoeding was een gezonde mix: er waren regels, maar ook ruimte voor jouw mening. Je ouders legden dingen uit en luisterden naar je. Dit zorgt vaak voor meer zelfvertrouwen en welzijn.",
+      traits: ["Evenwichtig", "Zelfvertrouwen", "Respectvol", "Structuur met ruimte"],
+      cardClass: "mild"
+    },
+    streng: {
+      emoji: "🏛️",
+      title: "Heel strenge opvoeding",
+      desc: "Jij groeide op met duidelijke regels en weinig ruimte voor discussie. Discipline stond centraal. Dit kan zorgen voor doorzettingsvermogen, maar ook voor meer stress of een lager zelfbeeld.",
+      traits: ["Gedisciplineerd", "Doorzetter", "Weinig inspraak", "Hoge verwachtingen"],
+      cardClass: "streng"
+    }
+  };
+
+  var scores = { vrij: 0, mild: 0, streng: 0 };
+  var currentQ = 0;
+  var answered = false;
+
+  function showScreen(id) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.remove('active');
+    }
+    document.getElementById('screen-' + id).classList.add('active');
+  }
+
+  function startQuiz() {
+    scores = { vrij: 0, mild: 0, streng: 0 };
+    currentQ = 0;
+    showScreen('quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    var q = questions[currentQ];
+    document.getElementById('questionCounter').textContent = 'Vraag ' + (currentQ + 1) + ' van ' + questions.length;
+    document.getElementById('questionText').textContent = q.text;
+    document.getElementById('progressBar').style.width = ((currentQ / questions.length) * 100) + '%';
+
+    var letters = ['A', 'B', 'C'];
+    var container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+
+    for (var i = 0; i < q.options.length; i++) {
+      (function(opt, idx) {
+        var btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = '<span class="option-letter">' + letters[idx] + '</span>' + opt.text;
+        btn.addEventListener('click', function() {
+          if (answered) return;
+          answered = true;
+          selectAnswer(opt.type, btn);
+        });
+        container.appendChild(btn);
+      })(q.options[i], i);
+    }
+  }
+
+  function selectAnswer(type, btn) {
+    var btns = document.querySelectorAll('.option-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.remove('selected');
+    }
+    btn.classList.add('selected');
+    scores[type]++;
+
+    setTimeout(function() {
+      currentQ++;
+      if (currentQ < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }, 500);
+  }
+
+  function showResult() {
+    document.getElementById('progressBar').style.width = '100%';
+
+    var winner = 'vrij';
+    if (scores.mild >= scores[winner]) winner = 'mild';
+    if (scores.streng >= scores[winner]) winner = 'streng';
+    // pick actual max
+    winner = Object.keys(scores).reduce(function(a, b) {
+      return scores[a] >= scores[b] ? a : b;
+    });
+
+    var r = results[winner];
+    document.getElementById('resultCard').className = 'result-card ' + r.cardClass;
+    document.getElementById('resultEmoji').textContent = r.emoji;
+    document.getElementById('resultTitle').textContent = r.title;
+    document.getElementById('resultDesc').textContent = r.desc;
+
+    var traitsEl = document.getElementById('resultTraits');
+    traitsEl.innerHTML = '';
+    for (var i = 0; i < r.traits.length; i++) {
+      traitsEl.innerHTML += '<span class="trait-tag">' + r.traits[i] + '</span>';
+    }
+
+    showScreen('result');
+  }
+
+  function resetQuiz() {
+    showScreen('intro');
+  }
+</script>
+</body>
+</html>
